@@ -20,6 +20,8 @@ import { Button } from '@/components/ui/button';
 import { Overview } from '@/components/workspace/overview.tsx';
 import { Playground } from '@/components/workspace/playground.tsx';
 import { SimplePage } from '@/components/simple-page.tsx';
+import { useAuth } from '@/contexts/AuthContext.tsx';
+import { Login } from '@/components/auth/Login.tsx';
 
 export type Page =
   'Overview'
@@ -53,6 +55,8 @@ export default function App() {
   const [page, setPage] = useState<Page>('Overview');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const {isAuthenticated, isLoading, user, logout} = useAuth();
+  
   const pageContent = useMemo(() => page === 'Overview' ? <Overview/> : page === 'AI Playground' ? <Playground/> :
     <SimplePage page={ page }/>, [page]);
   const sidebar = <div className="flex h-full flex-col">
@@ -105,6 +109,15 @@ export default function App() {
         <MoreHorizontal size={ 16 } className="text-slate-500"/></div>
     </div>
   </div>;
+
+  if (isLoading) {
+    return <div style={ {padding: '2rem'} }>Initializing session...</div>;
+  }
+
+  if (!isAuthenticated) {
+    return <Login/>;
+  }
+
   return <div className="min-h-screen bg-[#090d18] text-slate-200">
     <aside
       className="fixed inset-y-0 left-0 z-30 hidden w-[252px] border-r border-white/[0.07] bg-[#0c1220] lg:block">{ sidebar }</aside>
