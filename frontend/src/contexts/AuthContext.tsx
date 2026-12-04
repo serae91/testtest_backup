@@ -1,7 +1,15 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import keycloak from './../keycloak';
 import { fetchFromBackend } from './../api';
-import type { AuthContextType, UserMeResponse } from './../types/auth';
+import type { UserMeResponse } from './../types/auth';
+
+export interface AuthContextType {
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  user: UserMeResponse | null;
+  login: () => Promise<void>;
+  logout: () => Promise<void>;
+}
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
