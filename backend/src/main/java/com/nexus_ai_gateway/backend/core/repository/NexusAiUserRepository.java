@@ -9,5 +9,5 @@ import java.util.UUID;
 
 @Repository
 public interface NexusAiUserRepository extends JpaRepository<NexusAiUser, UUID> {
-    Optional<NexusAiUser> findByKeycloakSubject(String keycloakSubject);
+    Optional<NexusAiUser> findByKeycloakSubject(final UUID keycloakSubject);
 }

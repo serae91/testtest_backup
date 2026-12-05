@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card.tsx';
 import { Badge } from '@/components/ui/badge.tsx';
-import type { Page } from '@/App.tsx';
+import type { Page } from '@/components/nexus-ai-home.tsx';
 
 export function SimplePage({page}: { page: Page }) {
   const descriptions: Record<Page, string> = {

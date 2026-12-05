@@ -1,11 +1,17 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext.tsx';
 import { useNavigate } from 'react-router-dom';
 
 
 export const Login = () => {
-  const {login, isAuthenticated} = useAuth();
+  const {login, isAuthenticated, isLoading} = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isLoading && isAuthenticated) {
+      navigate('/home', {replace: true});
+    }
+  }, [isLoading, isAuthenticated, navigate]);
 
 
   return (
@@ -13,15 +19,7 @@ export const Login = () => {
       <h1>Nexus AI Platform</h1>
       <p>Please sign in to access your account.</p>
       <button
-        onClick={ async () => {
-          await login();
-          console.log('after login');
-          if (isAuthenticated) {
-            console.log('navigate home');
-
-            navigate('/home');
-          }
-        } }
+        onClick={ () => login() }
         style={ {
           padding: '0.6rem 1.2rem',
           fontSize: '1rem',

@@ -33,7 +33,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({children}
 
         if (authenticated) {
           try {
-            const profile = await fetchFromBackend<UserMeResponse>('/api/user/me');
+            const profile = await fetchFromBackend<UserMeResponse>('/user/me/sync', {method: 'POST'});
             setUser(profile);
           } catch (error) {
             console.error('Failed to load user profile from backend:', error);
