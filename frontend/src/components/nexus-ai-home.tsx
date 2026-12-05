@@ -55,7 +55,7 @@ export default function NexusAiHome() {
   const [page, setPage] = useState<Page>('Overview');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [search, setSearch] = useState('');
-  const {isAuthenticated, isLoading, user, logout} = useAuth();
+  const {isAuthenticated, isLoading, getFullName, getInitials} = useAuth();
 
   const pageContent = useMemo(() => page === 'Overview' ? <Overview/> : page === 'AI Playground' ? <Playground/> :
     <SimplePage page={ page }/>, [page]);
@@ -100,10 +100,10 @@ export default function NexusAiHome() {
       </button>
       <div className="mt-2 flex items-center gap-3 rounded-xl bg-white/[0.04] p-3">
         <div
-          className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-violet-300 to-cyan-300 text-xs font-semibold text-slate-950">AC
+          className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-violet-300 to-cyan-300 text-xs font-semibold text-slate-950">{ getInitials() }
         </div>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-xs font-medium text-slate-200">Alex Carter</div>
+          <div className="truncate text-xs font-medium text-slate-200">{ getFullName() }</div>
           <div className="text-[10px] text-slate-500">Administrator</div>
         </div>
         <MoreHorizontal size={ 16 } className="text-slate-500"/></div>
@@ -146,7 +146,7 @@ export default function NexusAiHome() {
             className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-cyan-300"/></Button>
           <div className="hidden h-7 w-px bg-white/10 sm:block"/>
           <button className="flex items-center gap-2"><span
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-violet-300 to-cyan-300 text-[10px] font-bold text-slate-950">AC</span><ChevronDown
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-violet-300 to-cyan-300 text-[10px] font-bold text-slate-950">{ getInitials() }</span><ChevronDown
             size={ 13 } className="hidden text-slate-500 sm:block"/></button>
         </div>
       </header>

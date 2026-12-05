@@ -9,6 +9,9 @@ export interface AuthContextType {
   user: UserMeResponse | null;
   login: () => Promise<void>;
   logout: () => Promise<void>;
+  getShortName: () => string;
+  getFullName: () => string;
+  getInitials: () => string;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -56,6 +59,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({children}
     await keycloak.logout({redirectUri: window.location.origin});
   };
 
+  const getShortName = () => {
+    if (!user) return 'Not logged in';
+    if (!user.firstName) return user.username;
+    return user.firstName;
+  };
+
+  const getFullName = () => {
+    if (!user) return 'Not logged in';
+    if (!user.firstName) return user.username;
+    if (!user.lastName) return user.firstName;
+    return `${ user.firstName } ${ user.lastName }`;
+  };
+
+  const getInitials = () => {
+    if (!user) return 'Not logged in';
+    if (!user.firstName) return user.username.substring(0, 2).toUpperCase();
+    if (!user.lastName) return user.firstName.substring(0, 2).toUpperCase();
+    return `${ user.firstName.substring(0, 1).toUpperCase() }${ user.lastName.substring(0, 1).toUpperCase() }`;
+  };
+
   return (
     <AuthContext.Provider
       value={ {
@@ -64,6 +87,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({children}
         user,
         login,
         logout,
+        getShortName,
+        getFullName,
+        getInitials
       } }
     >
       { children }
