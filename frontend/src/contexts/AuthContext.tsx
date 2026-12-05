@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import keycloak from './../keycloak';
-import { fetchFromBackend } from './../api';
 import type { UserMeResponse } from './../types/auth';
+import { authMe } from '@/api/auth-api.ts';
 
 export interface AuthContextType {
   isAuthenticated: boolean;
@@ -33,7 +33,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({children}
 
         if (authenticated) {
           try {
-            const profile = await fetchFromBackend<UserMeResponse>('/user/me/sync', {method: 'POST'});
+            const profile = await authMe();
             setUser(profile);
           } catch (error) {
             console.error('Failed to load user profile from backend:', error);

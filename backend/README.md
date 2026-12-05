@@ -16,6 +16,13 @@ for development only; override
 The database is stored in the `postgres_data` Docker volume. `docker compose down`
 stops the database without removing its data; `docker compose down -v` deletes it.
 
+## JWT authentication
+
+The backend accepts access tokens whose `sub` claim is a UUID. Tokens with a
+missing or invalid subject are rejected as unauthorized. Keycloak must include
+the backend audience in the token; configure it with `JWT_AUDIENCES` (default
+`nexus-backend`).
+
 ## REST client configuration
 
 The optional `RestClient` is enabled by setting `LLM_PROVIDER` to `ollama` or

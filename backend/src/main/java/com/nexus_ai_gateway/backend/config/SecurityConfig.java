@@ -1,11 +1,11 @@
 package com.nexus_ai_gateway.backend.config;
 
-import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -19,7 +19,9 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import org.springframework.security.config.http.SessionCreationPolicy;
+
+import java.util.List;
+import java.util.UUID;
 
 @Configuration
 class SecurityConfig {
@@ -55,8 +57,19 @@ class SecurityConfig {
         final OAuth2TokenValidator<Jwt> withIssuer = JwtValidators.createDefaultWithIssuer(issuerUri);
         final OAuth2TokenValidator<Jwt> withAudience = new JwtClaimValidator<List<String>>(
                 JwtClaimNames.AUD,
-                aud -> aud != null && aud.stream().anyMatch(audiences::contains));
-        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(withIssuer, withAudience));
+                aud -> aud.stream().anyMatch(audiences::contains));
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(withIssuer, withAudience, subjectValidator()));
         return decoder;
+    }
+
+    static OAuth2TokenValidator<Jwt> subjectValidator() {
+        return new JwtClaimValidator<String>(JwtClaimNames.SUB, subject -> {
+            try {
+                UUID.fromString(subject);
+                return true;
+            } catch (IllegalArgumentException ex) {
+                return false;
+            }
+        });
     }
 }
