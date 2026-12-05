@@ -25,7 +25,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({children}
   useEffect(() => {
     if (isInitialized.current) return;
     isInitialized.current = true;
-
+    keycloak.onTokenExpired = () => {
+      keycloak.updateToken(30).catch(() => keycloak.login({redirectUri: window.location.href}));
+    };
+    keycloak.onAuthLogout = () => {
+      setIsAuthenticated(false);
+      setUser(null);
+    };
     keycloak
       .init({
         onLoad: 'check-sso',

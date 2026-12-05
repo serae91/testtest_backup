@@ -21,7 +21,6 @@ import { Overview } from '@/components/workspace/overview.tsx';
 import { Playground } from '@/components/workspace/playground.tsx';
 import { SimplePage } from '@/components/simple-page.tsx';
 import { useAuth } from '@/contexts/AuthContext.tsx';
-import { Login } from '@/components/auth/Login.tsx';
 
 export type Page =
   'Overview'
@@ -55,7 +54,7 @@ export default function NexusAiHome() {
   const [page, setPage] = useState<Page>('Overview');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [search, setSearch] = useState('');
-  const {isAuthenticated, isLoading, getFullName, getInitials} = useAuth();
+  const {isLoading, getFullName, getInitials} = useAuth();
 
   const pageContent = useMemo(() => page === 'Overview' ? <Overview/> : page === 'AI Playground' ? <Playground/> :
     <SimplePage page={ page }/>, [page]);
@@ -112,10 +111,6 @@ export default function NexusAiHome() {
 
   if (isLoading) {
     return <div style={ {padding: '2rem'} }>Initializing session...</div>;
-  }
-
-  if (!isAuthenticated) {
-    return <Login/>;
   }
 
   return <div className="min-h-screen bg-[#090d18] text-slate-200">
