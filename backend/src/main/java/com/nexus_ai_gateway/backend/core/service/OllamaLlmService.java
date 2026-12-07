@@ -1,4 +1,4 @@
-package com.nexus_ai_gateway.backend.services;
+package com.nexus_ai_gateway.backend.core.service;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -8,13 +8,13 @@ import tools.jackson.databind.ObjectMapper;
 
 @Service
 @ConditionalOnProperty(name = "llm.provider", havingValue = "ollama")
-class OllamaLlmService implements LlmService {
+public class OllamaLlmService implements LlmService {
     private final RestClient ollamaRestClient;
     private final ObjectMapper objectMapper;
     private final String model;
 
-    OllamaLlmService(RestClient ollamaRestClient, ObjectMapper objectMapper,
-            @Value("${llm.ollama.model:llama3.1}") String model) {
+    public OllamaLlmService(RestClient ollamaRestClient, ObjectMapper objectMapper,
+                            @Value("${llm.ollama.model:llama3.1}") String model) {
         this.ollamaRestClient = ollamaRestClient;
         this.objectMapper = objectMapper;
         this.model = model;
@@ -37,6 +37,9 @@ class OllamaLlmService implements LlmService {
         return objectMapper.readValue(response.response(), outputClass);
     }
 
-    private record OllamaGenerateRequest(String model, String prompt, String format, boolean stream) {}
-    private record OllamaGenerateResponse(String response) {}
+    private record OllamaGenerateRequest(String model, String prompt, String format, boolean stream) {
+    }
+
+    private record OllamaGenerateResponse(String response) {
+    }
 }

@@ -2,20 +2,22 @@ package com.nexus_ai_gateway.backend.core.service;
 
 import com.nexus_ai_gateway.backend.core.repository.NexusAiUserRepository;
 import com.nexus_ai_gateway.backend.domain.nexusaiuser.NexusAiUser;
+import com.nexus_ai_gateway.backend.domain.nexusaiuser.UserRole;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Arrays;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class NexusAiUserService {
     private final NexusAiUserRepository nexusAiUserRepository;
+    private final SecurityContextJwtExtractor securityContextJwtExtractor;
 
     @Transactional
     public NexusAiUser getOrCreate(final Jwt jwt) {
@@ -40,10 +42,22 @@ public class NexusAiUserService {
         return user;
     }
 
-    public NexusAiUser getCurrentUser(final Jwt jwt) {
+    /*public NexusAiUser getCurrentUser(final Jwt jwt) {
         final UUID keycloakSubject = getSubject(jwt);
         return nexusAiUserRepository.findByKeycloakSubject(keycloakSubject).orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "User not found"));
+    }*/
+
+    public NexusAiUser getCurrentUser() {
+        final String subject = securityContextJwtExtractor.getJwt().getSubject();
+        assert subject != null;
+        final Optional<NexusAiUser> optionalUser = nexusAiUserRepository.findByKeycloakSubject(UUID.fromString(subject));
+        return optionalUser.orElseThrow();
+    }
+
+    public boolean hasCurrentUserRole(final UserRole... roles) {
+        final NexusAiUser currentUser = getCurrentUser();
+        return Arrays.asList(roles).contains(currentUser.getRole());
     }
 
     private UUID getSubject(final Jwt jwt) {

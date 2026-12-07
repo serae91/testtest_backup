@@ -1,5 +1,7 @@
 package com.nexus_ai_gateway.backend.services;
 
+import com.nexus_ai_gateway.backend.core.service.LlmService;
+import com.nexus_ai_gateway.backend.core.service.OllamaLlmService;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.http.MediaType;
@@ -22,7 +24,8 @@ class OllamaLlmServiceTests {
     private final MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
     private final OllamaLlmService service = new OllamaLlmService(builder.build(), JsonMapper.builder().build(), "llama3.1");
 
-    record Result(String answer) {}
+    record Result(String answer) {
+    }
 
     @Test
     void sendsPromptAndParsesStructuredResponse() {

@@ -21,7 +21,9 @@ stops the database without removing its data; `docker compose down -v` deletes i
 The backend accepts access tokens whose `sub` claim is a UUID. Tokens with a
 missing or invalid subject are rejected as unauthorized. Keycloak must include
 the backend audience in the token; configure it with `JWT_AUDIENCES` (default
-`nexus-backend`).
+`nexus-backend`). The health and Prometheus actuator endpoints are public;
+other actuator endpoints require a valid token and a user with the `ADMIN`
+role in the backend database. Other API endpoints require a valid token.
 
 ## REST client configuration
 

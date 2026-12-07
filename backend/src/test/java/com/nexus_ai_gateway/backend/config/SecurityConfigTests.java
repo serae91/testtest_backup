@@ -8,7 +8,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class SecurityConfigTests {
     @Test
     void acceptsOnlyUuidSubjects() {
-        var validator = SecurityConfig.subjectValidator();
+        var validator = WebSecurityConfiguration.subjectValidator();
         Jwt valid = Jwt.withTokenValue("token").header("alg", "none")
                 .subject("f0b98782-5398-4a47-b78c-7748385cfaca").build();
         Jwt missing = Jwt.withTokenValue("token").header("alg", "none").claim("iss", "issuer").build();

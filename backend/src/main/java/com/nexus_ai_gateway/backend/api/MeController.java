@@ -23,7 +23,7 @@ class MeController {
     }
 
     @GetMapping
-    public UserResponse me(@AuthenticationPrincipal Jwt jwt) {
-        return NexusAiUserMapper.getUserResponse(userService.getCurrentUser(jwt));
+    public UserResponse me() {
+        return NexusAiUserMapper.getUserResponse(userService.getCurrentUser());
     }
 }

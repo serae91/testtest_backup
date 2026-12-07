@@ -8,12 +8,33 @@
   "verifyEmail": false,
   "users": [
     {
-      "username": "test",
-      "email": "test@example.test",
+      "username": "user",
+      "email": "user@example.test",
       "firstName": "Test",
       "lastName": "User",
       "enabled": true,
       "emailVerified": true,
+      "realmRoles": [
+        "USER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "123",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "admin",
+      "email": "admin@example.test",
+      "firstName": "Test",
+      "lastName": "Admin",
+      "enabled": true,
+      "emailVerified": true,
+      "realmRoles": [
+        "ADMIN"
+      ],
       "credentials": [
         {
           "type": "password",
