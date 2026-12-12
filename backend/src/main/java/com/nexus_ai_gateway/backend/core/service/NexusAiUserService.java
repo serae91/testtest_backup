@@ -32,6 +32,7 @@ public class NexusAiUserService {
                 .findByKeycloakSubject(keycloakSubject)
                 .orElseGet(() -> NexusAiUser.builder()
                         .keycloakSubject(keycloakSubject)
+                        .role(UserRole.USER)
                         .build());
 
         user.setFirstName(jwt.getClaimAsString("given_name"));

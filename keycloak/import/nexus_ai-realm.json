@@ -42,6 +42,18 @@
           "temporary": false
         }
       ]
+    },
+    {
+      "username": "service-account-keycloak-user-manager",
+      "enabled": true,
+      "serviceAccountClientId": "keycloak-user-manager",
+      "clientRoles": {
+        "realm-management": [
+          "view-users",
+          "query-users",
+          "manage-users"
+        ]
+      }
     }
   ],
   "clients": [
@@ -77,6 +89,31 @@
           }
         }
       ]
+    },
+    {
+      "clientId": "keycloak-user-manager",
+      "name": "Nexus AI User Manager",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "protocol": "openid-connect",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "authorizationServicesEnabled": false
     }
-  ]
+  ],
+  "clientScopeMappings": {
+    "realm-management": [
+      {
+        "client": "keycloak-user-manager",
+        "roles": [
+          "view-users",
+          "query-users",
+          "manage-users"
+        ]
+      }
+    ]
+  }
 }
