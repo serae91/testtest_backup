@@ -25,6 +25,19 @@ the backend audience in the token; configure it with `JWT_AUDIENCES` (default
 other actuator endpoints require a valid token and a user with the `ADMIN`
 role in the backend database. Other API endpoints require a valid token.
 
+## User deletion
+
+The admin deletion endpoint returns HTTP 202 after saving a deletion request.
+The backend retries pending requests every minute, including after a restart.
+Keycloak is deleted first; the local user and request are removed only after
+Keycloak confirms deletion. Failures are logged. Pending users remain usable
+until deletion succeeds, and existing access tokens may remain valid until expiry.
+An unexpired token can recreate the local user through `/me/sync` after deletion.
+An account promoted to admin before processing is not deleted.
+
+Flyway creates the deletion queue and baselines existing non-empty databases at
+version 0. Existing user tables still need to be provisioned separately.
+
 ## REST client configuration
 
 The optional `RestClient` is enabled by setting `LLM_PROVIDER` to `ollama` or

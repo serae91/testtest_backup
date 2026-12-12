@@ -5,6 +5,7 @@ import com.nexus_ai_gateway.backend.domain.nexusaiuser.NexusAiUser;
 import com.nexus_ai_gateway.backend.domain.nexusaiuser.UserRole;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 
@@ -18,11 +19,25 @@ import java.util.UUID;
 public class NexusAiUserService {
     private final NexusAiUserRepository nexusAiUserRepository;
     private final SecurityContextJwtExtractor securityContextJwtExtractor;
+    private final JdbcTemplate jdbcTemplate;
 
     @Transactional
     public NexusAiUser getOrCreate(final Jwt jwt) {
         final NexusAiUser user = getNewOrUpdatedUser(jwt);
         return nexusAiUserRepository.save(user);
+    }
+
+    @Transactional
+    public void delete(final UUID userId) {
+        final NexusAiUser user = nexusAiUserRepository.findById(userId).orElseThrow();
+        if (user.getRole() == UserRole.ADMIN) {
+            throw new IllegalArgumentException("Admins can not be deleted");
+        }
+        jdbcTemplate.update("""
+                INSERT INTO user_deletion_queue (user_id, keycloak_subject)
+                VALUES (?, ?)
+                ON CONFLICT (user_id) DO NOTHING
+                """, userId, Objects.requireNonNull(user.getKeycloakSubject(), "User must have a Keycloak subject"));
     }
 
     private NexusAiUser getNewOrUpdatedUser(final Jwt jwt) {
@@ -42,12 +57,6 @@ public class NexusAiUserService {
 
         return user;
     }
-
-    /*public NexusAiUser getCurrentUser(final Jwt jwt) {
-        final UUID keycloakSubject = getSubject(jwt);
-        return nexusAiUserRepository.findByKeycloakSubject(keycloakSubject).orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "User not found"));
-    }*/
 
     public NexusAiUser getCurrentUser() {
         final String subject = securityContextJwtExtractor.getJwt().getSubject();
