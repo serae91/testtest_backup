@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   Bell,
@@ -8,19 +8,23 @@ import {
   FileClock,
   LayoutDashboard,
   LifeBuoy,
+  LogOut,
   Menu,
   MessageSquare,
   MoreHorizontal,
   Plug,
   Search,
+  Settings,
   ShieldCheck,
   X
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Overview } from '@/components/workspace/overview.tsx';
 import { Playground } from '@/components/workspace/playground.tsx';
 import { SimplePage } from '@/components/simple-page.tsx';
 import { useAuth } from '@/contexts/AuthContext.tsx';
+import { UserRole } from '@/types/auth.ts';
 
 export type Page =
   'Overview'
@@ -54,7 +58,31 @@ export default function NexusAiHome() {
   const [page, setPage] = useState<Page>('Overview');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [search, setSearch] = useState('');
-  const {isLoading, getFullName, getInitials} = useAuth();
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const userMenuRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+  const {isLoading, getFullName, getInitials, logout, user} = useAuth();
+
+  useEffect(() => {
+    if (!userMenuOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (!userMenuRef.current?.contains(event.target as Node)) setUserMenuOpen(false);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setUserMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [userMenuOpen]);
+
+  const handleMenuAction = (action: () => void | Promise<void>) => {
+    setUserMenuOpen(false);
+    void action();
+  };
 
   const pageContent = useMemo(() => page === 'Overview' ? <Overview/> : page === 'AI Playground' ? <Playground/> :
     <SimplePage page={ page }/>, [page]);
@@ -140,9 +168,28 @@ export default function NexusAiHome() {
           <Button variant="ghost" size="icon" className="relative"><Bell size={ 17 }/><span
             className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-cyan-300"/></Button>
           <div className="hidden h-7 w-px bg-white/10 sm:block"/>
-          <button className="flex items-center gap-2"><span
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-violet-300 to-cyan-300 text-[10px] font-bold text-slate-950">{ getInitials() }</span><ChevronDown
-            size={ 13 } className="hidden text-slate-500 sm:block"/></button>
+          <div className="relative" ref={ userMenuRef }>
+            <button className="flex items-center gap-2" aria-haspopup="menu" aria-expanded={ userMenuOpen }
+                    onClick={ () => setUserMenuOpen(open => !open) }><span
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-violet-300 to-cyan-300 text-[10px] font-bold text-slate-950">{ getInitials() }</span><ChevronDown
+              size={ 13 } className="hidden text-slate-500 sm:block"/></button>
+            { userMenuOpen && <div role="menu"
+                                   className="absolute right-0 top-full z-50 mt-2 w-48 rounded-xl border border-white/[0.08] bg-[#0c1220] p-1 shadow-xl shadow-black/40">
+              <button role="menuitem" onClick={ () => handleMenuAction(logout) }
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-slate-300 hover:bg-white/[0.06]">
+                <LogOut size={ 14 }/> Logout
+              </button>
+              <button role="menuitem" onClick={ () => handleMenuAction(() => navigate('/settings')) }
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-slate-300 hover:bg-white/[0.06]">
+                <Settings size={ 14 }/> Settings
+              </button>
+              { user?.role === UserRole.ADMIN && <button role="menuitem"
+                                                         onClick={ () => handleMenuAction(() => navigate('/admin-settings')) }
+                                                         className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-slate-300 hover:bg-white/[0.06]">
+                <ShieldCheck size={ 14 }/> Admin settings
+              </button> }
+            </div> }
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-[1500px] px-4 py-7 sm:px-7 sm:py-8">{ pageContent }
