@@ -8,6 +8,7 @@ public record UserResponse(
         String firstName,
         String lastName,
         String username,
-        String email
+        String email,
+        UserRole role
 ) {
 }

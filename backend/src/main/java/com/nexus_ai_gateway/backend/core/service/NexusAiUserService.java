@@ -2,9 +2,15 @@ package com.nexus_ai_gateway.backend.core.service;
 
 import com.nexus_ai_gateway.backend.core.repository.NexusAiUserRepository;
 import com.nexus_ai_gateway.backend.domain.nexusaiuser.NexusAiUser;
+import com.nexus_ai_gateway.backend.domain.nexusaiuser.NexusAiUserMapper;
+import com.nexus_ai_gateway.backend.domain.nexusaiuser.UserResponse;
 import com.nexus_ai_gateway.backend.domain.nexusaiuser.UserRole;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
@@ -20,6 +26,20 @@ public class NexusAiUserService {
     private final NexusAiUserRepository nexusAiUserRepository;
     private final SecurityContextJwtExtractor securityContextJwtExtractor;
     private final JdbcTemplate jdbcTemplate;
+
+    public Page<UserResponse> getPaginatedUsers(final Pageable pageable) {
+        final Page<NexusAiUser> users = nexusAiUserRepository.findAll(
+                PageRequest.
+                        of(
+                                pageable.getPageNumber(),
+                                pageable.getPageSize(),
+                                Sort.by("username")
+                                        .and(Sort.by("id")
+                                        )
+                        )
+        );
+        return users.map(NexusAiUserMapper::getUserResponse);
+    }
 
     @Transactional
     public NexusAiUser getOrCreate(final Jwt jwt) {
