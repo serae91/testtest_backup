@@ -5,5 +5,11 @@ export interface UserMeResponse {
   email: string;
   firstName?: string;
   lastName?: string;
+  role: UserRole;
+}
+
+export enum UserRole {
+  USER = 'USER',
+  ADMIN = 'ADMIN'
 }
 
