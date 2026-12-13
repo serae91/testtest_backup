@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card.t
 import { Bot, Send, Settings2, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button.tsx';
 import { useAuth } from '@/contexts/AuthContext.tsx';
+import { askLlm } from '@/api/llm-api.ts';
 
 export function Playground() {
   const {getShortName} = useAuth();
@@ -13,12 +14,11 @@ export function Playground() {
   }]);
   const [model, setModel] = useState('gpt-4.1-mini');
   const [sent, setSent] = useState(false);
-  const send = () => {
-    if (!prompt.trim()) return;
-    setMessages(m => [...m, {role: 'user', text: prompt.trim()}, {
-      role: 'assistant',
-      text: 'This is a UI preview. Connect the Spring AI endpoint to receive a real model response.'
-    }]);
+  const send = async () => {
+    const trimmedPrompt = prompt.trim();
+    if (!trimmedPrompt) return;
+    const answer = await askLlm(trimmedPrompt);
+    setMessages(m => [...m, {role: 'user', text: trimmedPrompt}, {role: 'assistant', text: 'answer'}]);
     setPrompt('');
     setSent(true);
   };

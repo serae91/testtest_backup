@@ -1,10 +1,11 @@
 import keycloak from '@/keycloak.ts';
 
-type Endpoint = `/${ string }`;
+export type Endpoint = `/${ string }`;
 
 export async function fetchFromBackend<T = unknown>(
   endpoint: Endpoint,
-  options: RequestInit = {}
+  options: RequestInit = {},
+  mediaType?: string
 ): Promise<T> {
   try {
     await keycloak.updateToken(30);
@@ -15,7 +16,7 @@ export async function fetchFromBackend<T = unknown>(
   }
 
   const headers = new Headers(options.headers);
-  headers.set('Content-Type', 'application/json');
+  headers.set('Content-Type', mediaType ?? 'application/json');
   if (keycloak.token) {
     headers.set('Authorization', `Bearer ${ keycloak.token }`);
   }

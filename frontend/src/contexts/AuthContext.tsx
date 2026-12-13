@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import keycloak from './../keycloak';
 import type { UserMeResponse } from './../types/auth';
-import { authMe } from '@/api/auth-api.ts';
+import { authMe } from '@/api/me-api.ts';
 
 export interface AuthContextType {
   isAuthenticated: boolean;
